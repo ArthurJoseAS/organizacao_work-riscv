@@ -13,3 +13,12 @@ verilator --binary --timing --trace -Wno-fatal --Mdir build/core -o sim --top-mo
 ```bash
 /build/core/sim +TEST=L_S_type +IMEM=L_S_type.txt +DMEM=Data_Memory_Load.txt   +TERMINATION=instruction_count +INSTRUCTION_COUNT=18 +WAVE=waves/L_S_type.vcd
 ```
+
+
+# Rodar o teste das instruções novas
+
+```bash
+./build/core/sim +TEST=custom +IMEM=gtktest.txt \
+  +TERMINATION=instruction_count +INSTRUCTION_COUNT=5 \
+  +WAVE=waves/custom.vcd
+```
