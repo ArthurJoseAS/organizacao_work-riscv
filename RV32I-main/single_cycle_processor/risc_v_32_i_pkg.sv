@@ -10,10 +10,10 @@
 ***************************************************************************/
 package risc_v_32_i_pkg;
 
-parameter XLEN = 32;
-parameter REG_ADDR_WIDTH = 5;
+localparam XLEN = 32;
+localparam REG_ADDR_WIDTH = 5;
 
-parameter IMM_SEL_LEN = 3;
+localparam IMM_SEL_LEN = 3;
 
 typedef enum logic[IMM_SEL_LEN-1:0] {
     IMM_B_TYPE,
@@ -24,7 +24,7 @@ typedef enum logic[IMM_SEL_LEN-1:0] {
     IMM_UNKNOWN_TYPE
 } imm_select_e;
 
-parameter ALU_SEL_LEN = 4;
+localparam ALU_SEL_LEN = 4;
 
 typedef enum logic [ALU_SEL_LEN-1:0] {
     OP_ADD,
@@ -35,10 +35,14 @@ typedef enum logic [ALU_SEL_LEN-1:0] {
     OP_SLL,
     OP_SRL,
     OP_SRA,
+
+    OP_MAX,         
+    OP_MAC,         
+    OP_SIGN,       
     OP_UNKNOWN
 } alu_select_e;
 
-parameter BRANCH_SEL_LEN = 3;
+localparam BRANCH_SEL_LEN = 3;
 
 typedef enum logic [BRANCH_SEL_LEN-1:0] {
     OP_BEQ,
@@ -50,7 +54,7 @@ typedef enum logic [BRANCH_SEL_LEN-1:0] {
     OP_BUNKNOWN
 } comp_select_e;
 
-parameter RD_MUX_SEL_LEN = 3;
+localparam RD_MUX_SEL_LEN = 3;
 
 typedef enum logic [RD_MUX_SEL_LEN-1:0] {
     RD_MUX_DMEM,
@@ -61,7 +65,7 @@ typedef enum logic [RD_MUX_SEL_LEN-1:0] {
     RD_MUX_N_A
 }write_data_select_e;
 
-parameter LOAD_STORE_TYPE_LEN = 4;
+localparam LOAD_STORE_TYPE_LEN = 4;
 
 typedef enum logic [LOAD_STORE_TYPE_LEN-1:0]
 {

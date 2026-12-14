@@ -53,6 +53,7 @@ module top
     string termination_mode;
     integer instruction_count_target;
     integer retire_count;
+    string wave_file_name;
 
     always #5 clk = ~clk;
 
@@ -97,6 +98,15 @@ module top
             end
         end
     endtask
+
+    initial
+    begin
+        if ($value$plusargs("WAVE=%s", wave_file_name))
+        begin
+            $dumpfile(wave_file_name);
+            $dumpvars(0, top);
+        end
+    end
 
     initial
     begin
@@ -206,21 +216,9 @@ module top
         begin
             if (expected_register_valid[expected_index])
             begin
-                if (expected_index == 0)
-                begin
-                    force PrCore.regfile.read_address_1_i = 5'd0;
-                    #1;
-                    check_value($sformatf("x%0d", expected_index),
-                                expected_registers[expected_index],
-                                PrCore.regfile.read_data_1_o);
-                    release PrCore.regfile.read_address_1_i;
-                end
-                else
-                begin
-                    check_value($sformatf("x%0d", expected_index),
-                                expected_registers[expected_index],
-                                PrCore.regfile.register[expected_index]);
-                end
+                check_value($sformatf("x%0d", expected_index),
+                            expected_registers[expected_index],
+                            PrCore.regfile.register[expected_index]);
             end
         end
 

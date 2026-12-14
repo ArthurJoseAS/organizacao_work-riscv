@@ -18,10 +18,14 @@ module DataMemory
     input  logic [31:0]     address_i
 );
     logic [31:0]data [63:0];
+    string data_file;
 
     initial
     begin
-        $readmemh("Data_Memory_Load.txt",data);
+        // +DMEM=<arquivo> escolhe o conteudo inicial; sem plusarg usa o padrao.
+        if (!$value$plusargs("DMEM=%s", data_file))
+            data_file = "Data_Memory_Load.txt";
+        $readmemh(data_file, data);
     end
 
     always_comb

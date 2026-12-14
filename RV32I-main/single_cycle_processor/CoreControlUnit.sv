@@ -39,6 +39,7 @@ module CoreControlUnit #(parameter XLEN = 32)
     localparam OP_U_LUI_TYPE    = 7'b0110111;
     localparam OP_U_AUIPC_TYPE  = 7'b0010111;
     localparam OP_J_TYPE        = 7'b1101111;
+    localparam OP_CUSTOM_0      = 7'b0001011;   
 
     always_comb
     begin
@@ -270,7 +271,10 @@ module CoreControlUnit #(parameter XLEN = 32)
                            end
                     3'b101:
                            begin
-                           alu_op_sel_o = ((funct7_bit5_i)? OP_SRA : OP_SRL);
+                           if (funct7_bit5_i)
+                               alu_op_sel_o = OP_SRA;
+                           else
+                               alu_op_sel_o = OP_SRL;
                            comp_op_sel_o = OP_BUNKNOWN;
                            execute_port_b_sel_o = 1'b0;
                            reg_write_data_sel_o = RD_MUX_ALU;
@@ -351,6 +355,24 @@ module CoreControlUnit #(parameter XLEN = 32)
                 load_store_type_o = LS_N_A;
                 data_memory_write_enable_o = 1'b0;
                 reg_write_data_sel_o = RD_MUX_PC_N;
+            end
+            OP_CUSTOM_0:
+            begin
+                pc_mux_sel_o = 1'b0;
+                imm_select_o = IMM_I_TYPE;
+                execute_port_a_sel_o = 1'b1;    // rs1
+                execute_port_b_sel_o = 1'b1;    // rs2
+                comp_op_sel_o = OP_BUNKNOWN;
+                load_store_type_o = LS_N_A;
+                data_memory_write_enable_o = 1'b0;
+                reg_write_data_sel_o = RD_MUX_ALU;
+
+                unique case(funct3_i)
+                    3'b000:  begin alu_op_sel_o = OP_MAX; reg_write_enable_o = 1'b1; end
+                    3'b010:  begin alu_op_sel_o = OP_MAC;  reg_write_enable_o = 1'b1; end
+                    3'b011:  begin alu_op_sel_o = OP_SIGN; reg_write_enable_o = 1'b1; end
+                    default: begin alu_op_sel_o = OP_UNKNOWN; reg_write_enable_o = 1'b0; end
+                endcase
             end
             default:
             begin

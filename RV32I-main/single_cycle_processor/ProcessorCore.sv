@@ -47,6 +47,7 @@ module ProcessorCore
 
     logic [31:0]alu_port_a;
     logic [31:0]alu_port_b;
+    logic [31:0]alu_port_c;     // acumulador do MAC (valor atual de rd)
     logic [31:0]comp_port_a;
     logic [31:0]comp_port_b;
 
@@ -68,6 +69,8 @@ module ProcessorCore
     comp_select_e comp_op_sel;
     logic data_memory_write_enable;
     write_data_select_e reg_write_data_sel;
+
+    logic [31:0] reg_source_3;
 
     logic [31:0]reg_data;
 
@@ -93,12 +96,14 @@ module ProcessorCore
     (
         .read_data_1_o      (reg_source_1),
         .read_data_2_o      (reg_source_2),
+        .read_data_3_o      (reg_source_3),
         .clk_i              (clk_i),
         .write_enable_i     (reg_write_enable),
         .write_data_i       (reg_data),
         .write_address_i    (instruction[11:7]),
         .read_address_1_i   (instruction[19:15]),
-        .read_address_2_i   (instruction[24:20])
+        .read_address_2_i   (instruction[24:20]),
+        .read_address_3_i   (instruction[11:7])
     );
 
     ImmediateSignExtend #(.XLEN(XLEN)) ise
@@ -130,12 +135,15 @@ module ProcessorCore
     assign alu_port_b = execute_port_b_sel ? reg_source_2 : immediate;
     assign comp_port_a = reg_source_1;
     assign comp_port_b = execute_port_b_sel ? immediate : reg_source_2;
+    // Terceiro porto de leitura: rd lido como acumulador do MAC.
+    assign alu_port_c = reg_source_3;
 
     ArithmeticLogicUnit #(.XLEN(XLEN), .REG_ADDR_WIDTH(REG_ADDR_WIDTH)) alu
     (
         .alu_o          (alu_output),
         .alu_port_a_i   (alu_port_a),
         .alu_port_b_i   (alu_port_b),
+        .alu_port_c_i   (alu_port_c),
         .alu_op_sel_i   (alu_op_sel)
     );
 
@@ -170,7 +178,10 @@ module ProcessorCore
              RD_MUX_BCU:    reg_data = {31'b0, branch_enable};
              RD_MUX_IMM:    reg_data = immediate;
             RD_MUX_PC_N:    reg_data = pc_next;
-                default:    reg_data = {XLEN{1'bz}};
+            // Zero, e nao alta impedancia: um default com 'z faz a
+            // ferramenta dividir o mux em varios blocos combinacionais
+            // (reg_data__strong__outN) e o resultado saia errado.
+                default:    reg_data = {XLEN{1'b0}};
         endcase
     end
 
