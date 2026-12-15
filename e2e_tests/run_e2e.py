@@ -388,6 +388,25 @@ def check_fg7_deliverables(repo_root: Path = REPO_ROOT) -> None:
     print("[FG7] PASS")
 
 
+def check_fg8_deliverables() -> None:
+    print("[FG8] Checking the Typst report and simulation guide...")
+    report = REPO_ROOT / "docs" / "relatorio_tecnico.typ"
+    guide = REPO_ROOT / "compile_commands.md"
+    for path in (report, guide):
+        if not path.is_file():
+            raise RuntimeError(f"FG8 missing file: {path.relative_to(REPO_ROOT)}")
+
+    report_text = report.read_text(encoding="utf-8")
+    for topic in ("<arquitetura-rv32i>", "32768", "OP_CUSTOM_0", "acc_load", "acc_exec", "max", "mac", "sign"):
+        if topic not in report_text:
+            raise RuntimeError(f"FG8 {report.relative_to(REPO_ROOT)} missing '{topic}'")
+
+    guide_text = guide.read_text(encoding="utf-8")
+    if "e2e_tests/run_e2e.sh" not in guide_text or "18.1" not in guide_text:
+        raise RuntimeError("FG8 compile_commands.md missing the ModelSim 18.1 E2E guide")
+    print("[FG8] PASS")
+
+
 def run_tiers(
     tier_arg: str,
     work_dir: Path,
@@ -521,10 +540,11 @@ def run_tiers(
         verify_gtktest_state(gtk_state)
         print("[PASS] Repo regression custom/gtktest.txt via top.sv (x7=0x28, x8=0x1)")
 
-    # FG6-FG7 deliverable checks unless --rtl-only
+    # FG6-FG8 deliverable checks unless --rtl-only
     if not rtl_only and (1 in tiers or 2 in tiers):
         check_fg6_deliverables(work_lib, work_dir, env)
         check_fg7_deliverables()
+        check_fg8_deliverables()
 
 
 def main() -> int:
