@@ -35,12 +35,9 @@ module RegisterFile #(parameter XLEN = 32, parameter REG_ADDR_WIDTH = 5)
         register[0] = {XLEN{1'b0}};
     end
 
-    always_comb
-    begin
-        assign read_data_1_o = (read_address_1_i == 0) ? 0 : register[read_address_1_i];
-        assign read_data_2_o = (read_address_2_i == 0) ? 0 : register[read_address_2_i];
-        assign read_data_3_o = (read_address_3_i == 0) ? 0 : register[read_address_3_i];
-    end
+    assign read_data_1_o = (read_address_1_i == {REG_ADDR_WIDTH{1'b0}}) ? {XLEN{1'b0}} : register[read_address_1_i];
+    assign read_data_2_o = (read_address_2_i == {REG_ADDR_WIDTH{1'b0}}) ? {XLEN{1'b0}} : register[read_address_2_i];
+    assign read_data_3_o = (read_address_3_i == {REG_ADDR_WIDTH{1'b0}}) ? {XLEN{1'b0}} : register[read_address_3_i];
 
     always_ff @(negedge clk_i)
     begin

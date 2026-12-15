@@ -31,6 +31,7 @@ module ComparatorUnit #(parameter XLEN = 32)
             OP_BLT:     comp_o = $signed(comp_port_a_i) <   $signed(comp_port_b_i);
             OP_BGE:     comp_o = $signed(comp_port_a_i) >=  $signed(comp_port_b_i);
        OP_BUNKNOWN:     comp_o = 1'b0;
+           default:     comp_o = 1'b0;
         endcase
     end
 endmodule

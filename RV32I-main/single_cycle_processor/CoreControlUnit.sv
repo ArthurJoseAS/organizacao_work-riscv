@@ -172,10 +172,12 @@ module CoreControlUnit #(parameter XLEN = 32)
                     3'b000:  load_store_type_o = S_B;
                     3'b001:  load_store_type_o = S_H;
                     3'b010:  load_store_type_o = S_W;
+                    default: load_store_type_o = LS_N_A;
                 endcase
 
                 data_memory_write_enable_o = 1'b1;
                 reg_write_data_sel_o = RD_MUX_N_A;
+                    default: load_store_type_o = LS_N_A;
             end
             OP_I_JALR_TYPE:
             begin

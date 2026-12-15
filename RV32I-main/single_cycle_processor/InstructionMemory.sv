@@ -26,9 +26,6 @@ module InstructionMemory
         $readmemh(program_file, instruction);
     end
 
-    always_comb
-    begin
-        assign instruction_data_o = instruction[instruction_address_i[31:2]];
-    end
+    assign instruction_data_o = instruction[instruction_address_i[31:2]];
 
 endmodule

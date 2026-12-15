@@ -26,7 +26,8 @@ module ImmediateSignExtend #(parameter XLEN = 32)
             IMM_U_TYPE: imm_o = {imm_i[31:12], 12'b0};
             IMM_I_TYPE: imm_o = $signed({imm_i[31:20]});
             IMM_J_TYPE: imm_o = $signed({imm_i[31], imm_i[19:12], imm_i[20], imm_i[30:21], 1'b0});
-            IMM_UNKNOWN_TYPE: imm_o = 0;
+            IMM_UNKNOWN_TYPE: imm_o = {XLEN{1'b0}};
+            default:          imm_o = {XLEN{1'b0}};
         endcase
     end
 

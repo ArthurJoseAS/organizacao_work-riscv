@@ -21,6 +21,9 @@ module ArithmeticLogicUnit #(parameter XLEN = 32, parameter REG_ADDR_WIDTH = 5)
     input  alu_select_e             alu_op_sel_i
 );
 
+    logic signed [XLEN-1:0] sra_result;
+    assign sra_result = $signed(alu_port_a_i) >>> alu_port_b_i[REG_ADDR_WIDTH-1:0];
+
     always_comb
     begin
         unique case(alu_op_sel_i)
@@ -31,7 +34,7 @@ module ArithmeticLogicUnit #(parameter XLEN = 32, parameter REG_ADDR_WIDTH = 5)
             OP_XOR:     alu_o =         alu_port_a_i  ^   alu_port_b_i;
             OP_SLL:     alu_o =         alu_port_a_i  <<  alu_port_b_i[REG_ADDR_WIDTH-1:0];
             OP_SRL:     alu_o =         alu_port_a_i  >>  alu_port_b_i[REG_ADDR_WIDTH-1:0];
-            OP_SRA:     alu_o = $signed(alu_port_a_i) >>> alu_port_b_i[REG_ADDR_WIDTH-1:0];
+            OP_SRA:     alu_o = sra_result;
 
 
             OP_MAX:    alu_o = ($signed(alu_port_a_i) > $signed(alu_port_b_i)) ? alu_port_a_i : alu_port_b_i;
@@ -40,6 +43,7 @@ module ArithmeticLogicUnit #(parameter XLEN = 32, parameter REG_ADDR_WIDTH = 5)
 
             OP_SIGN:    alu_o = (alu_port_a_i == 0) ? 0 :                               (alu_port_a_i[XLEN-1] ? -1 : 1);
         OP_UNKNOWN:     alu_o = {XLEN{1'b0}};
+           default:     alu_o = {XLEN{1'b0}};
         endcase
     end
 
