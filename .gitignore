@@ -1,2 +1,11 @@
 build/
 obj_dir/
+__pycache__/
+/.direnv/
+/work/
+/nn-riscv.mpf
+/*.cr.mti
+/transcript
+/vsim.wlf
+/waves/acc_test.vcd
+/waves/etapa1.vcd

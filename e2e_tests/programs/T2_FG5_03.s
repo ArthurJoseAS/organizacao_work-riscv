@@ -1,0 +1,10 @@
+lb x1, 0(x0)
+            lbu x2, 0(x0)
+            lh x3, 0(x0)
+            lhu x4, 0(x0)
+            lb x5, 1(x0)
+            lh x6, 1(x0)
+            sb x1, 10(x0)
+            sh x3, 11(x0)
+            li x31, 0xCAFE0001
+            sw x31, 63(x0)

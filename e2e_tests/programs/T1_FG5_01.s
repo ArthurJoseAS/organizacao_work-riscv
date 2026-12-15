@@ -1,0 +1,12 @@
+lw x1, 5(x0)
+            sw x1, 10(x0)
+            lh x2, 4(x0)
+            sh x2, 11(x0)
+            lhu x3, 4(x0)
+            sh x3, 12(x0)
+            lb x4, 3(x0)
+            sb x4, 13(x0)
+            lbu x5, 3(x0)
+            sb x5, 14(x0)
+            li x31, 0xCAFE0001
+            sw x31, 63(x0)
