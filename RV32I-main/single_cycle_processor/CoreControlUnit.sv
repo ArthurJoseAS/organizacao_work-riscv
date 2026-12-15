@@ -22,6 +22,8 @@ module CoreControlUnit #(parameter XLEN = 32)
     output load_store_type_e        load_store_type_o,
     output logic                    data_memory_write_enable_o,
     output write_data_select_e      reg_write_data_sel_o,
+    output logic                    acc_load_en_o,
+    output logic                    acc_exec_en_o,
     input logic [6:0]               op_code_i,
     input logic [2:0]               funct3_i,
     input logic                     funct7_bit5_i,
@@ -43,6 +45,8 @@ module CoreControlUnit #(parameter XLEN = 32)
 
     always_comb
     begin
+        acc_load_en_o = 1'b0;
+        acc_exec_en_o = 1'b0;
 
         unique case(op_code_i)
             OP_R_TYPE:
@@ -177,7 +181,6 @@ module CoreControlUnit #(parameter XLEN = 32)
 
                 data_memory_write_enable_o = 1'b1;
                 reg_write_data_sel_o = RD_MUX_N_A;
-                    default: load_store_type_o = LS_N_A;
             end
             OP_I_JALR_TYPE:
             begin
@@ -367,13 +370,14 @@ module CoreControlUnit #(parameter XLEN = 32)
                 comp_op_sel_o = OP_BUNKNOWN;
                 load_store_type_o = LS_N_A;
                 data_memory_write_enable_o = 1'b0;
-                reg_write_data_sel_o = RD_MUX_ALU;
 
                 unique case(funct3_i)
-                    3'b000:  begin alu_op_sel_o = OP_MAX; reg_write_enable_o = 1'b1; end
-                    3'b010:  begin alu_op_sel_o = OP_MAC;  reg_write_enable_o = 1'b1; end
-                    3'b011:  begin alu_op_sel_o = OP_SIGN; reg_write_enable_o = 1'b1; end
-                    default: begin alu_op_sel_o = OP_UNKNOWN; reg_write_enable_o = 1'b0; end
+                    3'b000:  begin alu_op_sel_o = OP_MAX;     reg_write_enable_o = 1'b1; reg_write_data_sel_o = RD_MUX_ALU; end
+                    3'b010:  begin alu_op_sel_o = OP_MAC;     reg_write_enable_o = 1'b1; reg_write_data_sel_o = RD_MUX_ALU; end
+                    3'b011:  begin alu_op_sel_o = OP_SIGN;    reg_write_enable_o = 1'b1; reg_write_data_sel_o = RD_MUX_ALU; end
+                    3'b100:  begin alu_op_sel_o = OP_UNKNOWN; reg_write_enable_o = 1'b0; reg_write_data_sel_o = RD_MUX_N_A; acc_load_en_o = 1'b1; end
+                    3'b101:  begin alu_op_sel_o = OP_UNKNOWN; reg_write_enable_o = 1'b1; reg_write_data_sel_o = RD_MUX_ACC; acc_exec_en_o = 1'b1; end
+                    default: begin alu_op_sel_o = OP_UNKNOWN; reg_write_enable_o = 1'b0; reg_write_data_sel_o = RD_MUX_N_A; end
                 endcase
             end
             default:
