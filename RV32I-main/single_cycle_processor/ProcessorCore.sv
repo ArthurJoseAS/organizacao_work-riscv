@@ -73,6 +73,9 @@ module ProcessorCore
     comp_select_e comp_op_sel;
     logic data_memory_write_enable;
     write_data_select_e reg_write_data_sel;
+    logic acc_load_en;
+    logic acc_exec_en;
+    logic [XLEN-1:0] acc_output;
 
     logic [31:0] reg_source_3;
 
@@ -143,6 +146,8 @@ module ProcessorCore
         .load_store_type_o                (load_store_type),
         .data_memory_write_enable_o       (data_memory_write_enable),
         .reg_write_data_sel_o             (reg_write_data_sel),
+        .acc_load_en_o                    (acc_load_en),
+        .acc_exec_en_o                    (acc_exec_en),
         .op_code_i                        (instruction[6:0]),
         .funct3_i                         (instruction[14:12]),
         .funct7_bit5_i                    (instruction[30]),
@@ -183,6 +188,17 @@ module ProcessorCore
         .write_data_strobe_o (write_data_strobe_o)
     );
 
+    NeuronAcceleratorUnit acc_unit
+    (
+        .clk_i      (clk_i),
+        .reset_i    (reset_i),
+        .load_en_i  (acc_load_en),
+        .exec_en_i  (acc_exec_en),
+        .op_x_i     (reg_source_1),
+        .op_w_i     (reg_source_2),
+        .result_o   (acc_output)
+    );
+
     assign address_o = alu_output;
     assign dmem_data = read_data_aligned;
     assign write_enable_o = data_memory_write_enable;
@@ -196,6 +212,7 @@ module ProcessorCore
              RD_MUX_BCU:    reg_data = {31'b0, branch_enable};
              RD_MUX_IMM:    reg_data = immediate;
             RD_MUX_PC_N:    reg_data = pc_next;
+             RD_MUX_ACC:    reg_data = acc_output;
             // Zero, e nao alta impedancia: um default com 'z faz a
             // ferramenta dividir o mux em varios blocos combinacionais
             // (reg_data__strong__outN) e o resultado saia errado.
