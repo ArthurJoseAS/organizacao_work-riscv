@@ -35,9 +35,13 @@ module ProcessorCore
     output logic [4:0]       retire_rd_o,
     output logic [31:0]      retire_rd_value_o
 );
+    localparam logic [6:0] OP_I_JALR_TYPE = 7'b1100111;
+
     logic [31:0]PC;
     logic [31:0]PC_if; // alias hierarquico esperado pelo top.sv (PrCore.PC_if)
     logic [31:0]pc_next,pc_update;
+    logic [31:0]pc_target,jalr_target_q;
+    logic       is_jalr;
 
     logic [31:0] instruction;
 
@@ -74,8 +78,22 @@ module ProcessorCore
 
     logic [31:0]reg_data;
 
-    assign pc_next = PC + 32'd4;
-    assign pc_update = pc_mux_sel ? alu_output : pc_next;
+    assign is_jalr   = (instruction[6:0] == OP_I_JALR_TYPE);
+    assign pc_next   = PC + 32'd4;
+    assign pc_target = is_jalr ? jalr_target_q : alu_output;
+    assign pc_update = pc_mux_sel ? pc_target : pc_next;
+
+    always_ff @(negedge clk_i, posedge reset_i)
+    begin
+        if (reset_i)
+        begin
+            jalr_target_q <= 32'd0;
+        end
+        else if (is_jalr)
+        begin
+            jalr_target_q <= {alu_output[31:1], 1'b0};
+        end
+    end
 
     always_ff @(posedge clk_i, posedge reset_i)
     begin
